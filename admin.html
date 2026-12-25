@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin · Live Bookings — शुभ आरंभ 4.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kurale&family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #0d0a14;
+      --surface-1: #1a1424;
+      --surface-2: #241c33;
+      --gold: #ffc24b;
+      --saffron: linear-gradient(135deg, #ff8a1f 0%, #ffc24b 100%);
+      --text: #fff6e8;
+      --muted: #d6c7b0;
+      --green: #2fbf71;
+      --pink: #ff5fa2;
+      --border: rgba(255, 194, 75, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Poppins", "Noto Sans Devanagari", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container {
+      width: min(1180px, 94vw);
+      margin: 0 auto;
+      padding: 24px 0 60px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .brand {
+      font-family: "Kurale", serif;
+      font-size: 1.6rem;
+      color: var(--gold);
+      margin: 0;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--saffron);
+      color: #0d0a14;
+      border-color: transparent;
+    }
+    .btn-green {
+      background: rgba(47, 191, 113, 0.18);
+      border-color: rgba(47, 191, 113, 0.5);
+      color: var(--green);
+    }
+    .btn-red {
+      background: rgba(255, 95, 162, 0.16);
+      border-color: rgba(255, 95, 162, 0.5);
+      color: var(--pink);
+    }
+    .login-card {
+      max-width: 420px;
+      margin: 72px auto;
+      padding: 28px;
+      border-radius: 20px;
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+    .login-card h1 {
+      font-family: "Kurale", serif;
+      color: var(--gold);
+      margin: 0;
+      font-size: 1.7rem;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 246, 232, 0.2);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    .err {
+      color: var(--pink);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .stat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-family: "Kurale", serif;
+      font-size: 1.9rem;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface-1);
+      border: 1px solid rgba(255, 246, 232, 0.12);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-pending { background: rgba(255, 194, 75, 0.18); color: var(--gold); }
+    .badge-verified { background: rgba(47, 191, 113, 0.18); color: var(--green); }
+    .badge-rejected { background: rgba(255, 95, 162, 0.18); color: var(--pink); }
+    .meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: grid;
+      gap: 3px;
+    }
+    .meta strong { color: var(--text); }
+    .shot-btn {
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #07050b;
+      cursor: zoom-in;
+      height: 180px;
+      width: 100%;
+    }
+    .shot-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--surface-1);
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 10, 0.9);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="login-card" id="loginCard">
+      <h1>Admin Live Bookings</h1>
+      <p class="sub">Enter your <code>ADMIN_KEY</code> from Vercel Environment Variables to view MongoDB bookings and screenshots.</p>
+      <input type="password" id="adminKeyInput" class="input" placeholder="Enter ADMIN_KEY" autocomplete="current-password" />
+      <p class="err" id="loginErr"></p>
+      <button type="button" class="btn btn-primary" id="loginBtn">Open Dashboard</button>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="topbar">
+        <div>
+          <h1 class="brand">शुभ आरंभ 4.0 — Live Bookings</h1>
+          <p class="sub" id="lastUpdated">Connected to MongoDB</p>
+        </div>
+        <div class="actions">
+          <a href="/" class="btn">← Website</a>
+          <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn btn-primary" id="refreshBtn">Refresh</button>
+          <button type="button" class="btn" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Total Bookings</div>
+          <div class="stat-val" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Persons</div>
+          <div class="stat-val" id="statPersons">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Check</div>
+          <div class="stat-val" id="statPending">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Verified Revenue</div>
+          <div class="stat-val" id="statVerifiedAmt">₹0</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <select id="statusFilter" class="select" style="max-width: 220px;">
+          <option value="">All statuses</option>
+          <option value="pending_verification">Pending Verification</option>
+          <option value="verified">Verified</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <input id="searchInput" class="input" style="max-width: 280px;" placeholder="Search name, mobile, UTR…" />
+      </div>
+
+      <div id="bookingsGrid" class="grid"></div>
+      <div id="emptyState" class="empty" hidden>No bookings match this filter yet.</div>
+    </section>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <img id="lightboxImg" alt="Full size payment screenshot" />
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'sa4_admin_key';
+      const loginCard = document.getElementById('loginCard');
+      const dashboard = document.getElementById('dashboard');
+      const adminKeyInput = document.getElementById('adminKeyInput');
+      const loginBtn = document.getElementById('loginBtn');
+      const loginErr = document.getElementById('loginErr');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const statusFilter = document.getElementById('statusFilter');
+      const searchInput = document.getElementById('searchInput');
+      const grid = document.getElementById('bookingsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const lastUpdated = document.getElementById('lastUpdated');
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightboxImg');
+
+      let adminKey = sessionStorage.getItem(STORAGE_KEY) || '';
+      let allBookings = [];
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      async function fetchBookings() {
+        const res = await fetch('/api/admin-bookings', {
+          headers: { 'x-admin-key': adminKey }
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) {
+          throw new Error(data?.error || 'Could not load bookings.');
+        }
+        allBookings = data.bookings || [];
+        document.getElementById('statTotal').textContent = data.summary.totalCount;
+        document.getElementById('statPersons').textContent = data.summary.totalPersons;
+        document.getElementById('statPending').textContent = data.summary.pendingCount;
+        document.getElementById('statVerifiedAmt').textContent = '₹' + data.summary.verifiedAmount;
+        lastUpdated.textContent = 'Last synced: ' + new Date().toLocaleTimeString();
+        render();
+      }
+
+      function render() {
+        const st = statusFilter.value;
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = allBookings.filter((b) => {
+          if (st && b.status !== st) return false;
+          if (q) {
+            const hay = `${b.name} ${b.mobile} ${b.utr} ${b.area} ${b.id}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        grid.innerHTML = '';
+        emptyState.hidden = filtered.length > 0;
+
+        filtered.forEach((b) => {
+          const card = document.createElement('article');
+          card.className = 'card';
+          const badgeClass =
+            b.status === 'verified' ? 'badge-verified'
+              : b.status === 'rejected' ? 'badge-rejected' : 'badge-pending';
+          const badgeLabel =
+            b.status === 'verified' ? 'Verified'
+              : b.status === 'rejected' ? 'Rejected' : 'Pending';
+          const created = b.createdAt ? new Date(b.createdAt).toLocaleString() : '—';
+
+          card.innerHTML = `
+            <div class="card-top">
+              <div>
+                <h2 class="card-name">${escapeHtml(b.name)}</h2>
+                <div class="meta"><span>${escapeHtml(b.mobile)} · Age ${escapeHtml(b.age)}</span></div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeLabel}</span>
+            </div>
+            <div class="meta">
+              <span><strong>${escapeHtml(b.passLabel)}</strong> (${escapeHtml(b.persons)} person) · <strong>₹${escapeHtml(b.amount)}</strong></span>
+              <span>Area: ${escapeHtml(b.area || '—')}</span>
+              <span>UTR: <strong>${escapeHtml(b.utr || 'Not entered')}</strong></span>
+              <span>Ref: <code>${escapeHtml(b.id)}</code></span>
+              <span>Time: ${escapeHtml(created)}</span>
+            </div>
+            ${b.screenshot?.dataUrl ? `
+              <button type="button" class="shot-btn" data-shot="${escapeHtml(b.screenshot.dataUrl)}">
+                <img src="${escapeHtml(b.screenshot.dataUrl)}" alt="Payment screenshot for ${escapeHtml(b.name)}" />
+              </button>
+            ` : '<p class="err">No screenshot attached</p>'}
+            <div class="card-actions">
+              <button type="button" class="btn btn-green" data-action="verified" data-id="${escapeHtml(b.id)}">Approve</button>
+              <button type="button" class="btn btn-red" data-action="rejected" data-id="${escapeHtml(b.id)}">Reject</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      grid.addEventListener('click', async (e) => {
+        const shotBtn = e.target.closest('.shot-btn');
+        if (shotBtn) {
+          lightboxImg.src = shotBtn.dataset.shot;
+          lightbox.hidden = false;
+          return;
+        }
+        const actionBtn = e.target.closest('button[data-action]');
+        if (!actionBtn) return;
+        const id = actionBtn.dataset.id;
+        const status = actionBtn.dataset.action;
+        actionBtn.disabled = true;
+        try {
+          const res = await fetch('/api/admin-bookings', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-key': adminKey
+            },
+            body: JSON.stringify({ id, status })
+          });
+          if (!res.ok) throw new Error('Update failed');
+          await fetchBookings();
+        } catch (err) {
+          alert(err.message || 'Could not update status.');
+          actionBtn.disabled = false;
+        }
+      });
+
+      lightbox.addEventListener('click', () => { lightbox.hidden = true; });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') lightbox.hidden = true;
+      });
+
+      async function enterDashboard(key) {
+        adminKey = key;
+        loginErr.textContent = '';
+        loginBtn.disabled = true;
+        try {
+          await fetchBookings();
+          sessionStorage.setItem(STORAGE_KEY, key);
+          loginCard.hidden = true;
+          dashboard.hidden = false;
+        } catch (err) {
+          loginErr.textContent = err.message;
+        } finally {
+          loginBtn.disabled = false;
+        }
+      }
+
+      loginBtn.addEventListener('click', () => enterDashboard(adminKeyInput.value.trim()));
+      adminKeyInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') enterDashboard(adminKeyInput.value.trim());
+      });
+      refreshBtn.addEventListener('click', () => fetchBookings().catch((e) => alert(e.message)));
+      logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem(STORAGE_KEY);
+        adminKey = '';
+        dashboard.hidden = true;
+        loginCard.hidden = false;
+      });
+      statusFilter.addEventListener('change', render);
+      searchInput.addEventListener('input', render);
+
+      exportCsvBtn.addEventListener('click', () => {
+        const headers = ['BookingID', 'Name', 'Mobile', 'Age', 'Area', 'Pass', 'Persons', 'Amount', 'UTR', 'Status', 'CreatedAt'];
+        const rows = allBookings.map((b) =>
+          [b.id, b.name, b.mobile, b.age, b.area, b.passLabel, b.persons, b.amount, b.utr, b.status, b.createdAt]
+            .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
+            .join(',')
+        );
+        const csv = [headers.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'shubh-arambh-4-bookings.csv';
+        a.click();
+      });
+
+      if (adminKey) {
+        enterDashboard(adminKey);
+      }
+    })();
+  </script>
+</body>
+</html>

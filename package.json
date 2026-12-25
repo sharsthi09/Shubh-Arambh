@@ -1,0 +1,13 @@
+{
+  "name": "shubh-arambh-4-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shubh Arambh 4.0 event website with scroll-driven logo reveal, PhonePe QR payment screenshot upload, and MongoDB live database on Vercel.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mongodb": "^6.12.0"
+  }
+}

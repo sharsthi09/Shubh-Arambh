@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0a14" />
+  <title>शुभ आरंभ 4.0 · UPDESH — New Year Celebration with Harinaam Beats</title>
+  <meta
+    name="description"
+    content="शुभ आरंभ 4.0 — 31 December 2026, 2 PM se 9 PM, Union Football Club Ground, Jaipur. Rock Band Kirtan, Bonfire Kirtan, Drama, Games aur Free Prasad."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Kurale&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- LOADING SPLASH: Shows "शुभ आरंभ 4.0" first, then fades into blank background frame -->
+  <div class="loader-overlay" id="loaderOverlay" role="status" aria-live="polite">
+    <div class="loader-sparks" aria-hidden="true">
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+      <span class="loader-dot"></span>
+    </div>
+    <div class="loader-inner">
+      <p class="loader-kicker">UPDESH presents</p>
+      <div class="loader-title-wrap">
+        <span class="loader-hindi">शुभ आरंभ</span>
+        <span class="loader-ver">4.0</span>
+      </div>
+      <p class="loader-subtitle" id="loaderSubtitle">New Year Celebration with Harinaam Beats</p>
+      <div class="loader-track" aria-hidden="true">
+        <div class="loader-fill" id="loaderFill"></div>
+      </div>
+      <p class="loader-count" id="loaderCount">0%</p>
+    </div>
+  </div>
+
+  <!-- Optional fallback folder picker (only shown if frames folder isn't reachable) -->
+  <div class="folder-banner" id="folderBanner" hidden>
+    <div class="folder-banner-card">
+      <span class="folder-banner-icon" aria-hidden="true">✦</span>
+      <div class="folder-banner-copy">
+        <h2>Frames folder select karein</h2>
+        <p>
+          <code>Golden_glitter_logo_reveal_anima_2621a638-jpg-frames</code> chunein ya
+          <code>start-server.bat</code> run karein.
+        </p>
+      </div>
+      <label class="btn btn-primary btn-sm folder-btn">
+        Select Folder
+        <input
+          type="file"
+          id="folderInput"
+          webkitdirectory
+          directory
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          hidden
+        />
+      </label>
+    </div>
+  </div>
+
+  <!-- 1. STICKY HEADER -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand">शुभ आरंभ 4.0</a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#kyon-aayein" class="nav-link">Kyon aayein</a>
+        <a href="#schedule" class="nav-link">Schedule</a>
+        <a href="#venue" class="nav-link">Venue</a>
+        <a href="#pass" class="nav-link">Pass</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+    </div>
+    <div class="header-progress-track" aria-hidden="true">
+      <div class="header-progress-bar" id="headerProgressBar"></div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 2. SCROLL-DRIVEN LOGO REVEAL STAGE (replaces hero video box) -->
+    <section
+      class="reveal-stage"
+      id="reveal-stage"
+      aria-label="Shubh Arambh 4.0 scroll-driven golden glitter logo reveal"
+    >
+      <div class="reveal-sticky">
+        <canvas id="revealCanvas" class="reveal-canvas"></canvas>
+        <div class="canvas-vignette" aria-hidden="true"></div>
+        <div class="canvas-corner-blend" aria-hidden="true"></div>
+        <canvas id="dustCanvas" class="dust-canvas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <!-- 3. STICKY INFO BANNER (sticks neatly once user reaches the event details) -->
+    <div class="info-banner" role="region" aria-label="Event summary and countdown">
+      <div class="container info-banner-inner">
+        <div class="info-meta">
+          <span class="info-present">UPDESH presents</span>
+          <span class="info-date">31 December 2026 · 2 PM – 9 PM</span>
+          <span class="info-venue">Union Football Club Ground, Jaipur</span>
+        </div>
+        <div class="info-right">
+          <div class="countdown" aria-label="Event countdown">
+            <div class="cd-box"><span class="cd-val" id="cd-days">00</span><span class="cd-lbl">Din</span></div>
+            <div class="cd-box"><span class="cd-val" id="cd-hours">00</span><span class="cd-lbl">Ghante</span></div>
+            <div class="cd-box"><span class="cd-val" id="cd-mins">00</span><span class="cd-lbl">Min</span></div>
+            <div class="cd-box"><span class="cd-val" id="cd-secs">00</span><span class="cd-lbl">Sec</span></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm info-cta js-open-booking">Pass ₹250</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. EVENT HERO DETAILS (without the hero video box) -->
+    <section class="hero" aria-label="Shubh Arambh 4.0 event details">
+      <div class="hero-scroller" aria-hidden="true">
+        <div class="scroller-row scroller-row--gold scroll-left">
+          <div class="scroller-track">
+            <span>हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे</span>
+            <span>हरे राम हरे राम राम राम हरे हरे</span>
+            <span>हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे</span>
+            <span>हरे राम हरे राम राम राम हरे हरे</span>
+          </div>
+          <div class="scroller-track">
+            <span>हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे</span>
+            <span>हरे राम हरे राम राम राम हरे हरे</span>
+            <span>हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे</span>
+            <span>हरे राम हरे राम राम राम हरे हरे</span>
+          </div>
+        </div>
+
+        <div class="scroller-row scroller-row--gold scroll-right">
+          <div class="scroller-track">
+            <span>शुभ आरंभ 4.0</span>
+            <span>NEW YEAR · HARINAAM BEATS</span>
+            <span>शुभ आरंभ 4.0</span>
+            <span>NEW YEAR · HARINAAM BEATS</span>
+          </div>
+          <div class="scroller-track">
+            <span>शुभ आरंभ 4.0</span>
+            <span>NEW YEAR · HARINAAM BEATS</span>
+            <span>शुभ आरंभ 4.0</span>
+            <span>NEW YEAR · HARINAAM BEATS</span>
+          </div>
+        </div>
+
+        <div class="scroller-row scroller-row--pink scroll-left">
+          <div class="scroller-track">
+            <span>Naya saal, naya sankalp</span>
+            <span>Akele nahi, sangat ke saath</span>
+            <span>Naya saal, naya sankalp</span>
+            <span>Akele nahi, sangat ke saath</span>
+          </div>
+          <div class="scroller-track">
+            <span>Naya saal, naya sankalp</span>
+            <span>Akele nahi, sangat ke saath</span>
+            <span>Naya saal, naya sankalp</span>
+            <span>Akele nahi, sangat ke saath</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sparks-layer" aria-hidden="true">
+        <span class="spark" style="--left: 12%; --dur: 5.5s; --delay: 0s; --drift: 16px;"></span>
+        <span class="spark" style="--left: 24%; --dur: 6.8s; --delay: 1.2s; --drift: -18px;"></span>
+        <span class="spark" style="--left: 36%; --dur: 5.2s; --delay: 2.4s; --drift: 12px;"></span>
+        <span class="spark" style="--left: 48%; --dur: 7.1s; --delay: 0.7s; --drift: -14px;"></span>
+        <span class="spark" style="--left: 60%; --dur: 6.0s; --delay: 1.9s; --drift: 20px;"></span>
+        <span class="spark" style="--left: 72%; --dur: 5.7s; --delay: 3.1s; --drift: -10px;"></span>
+        <span class="spark" style="--left: 84%; --dur: 6.4s; --delay: 0.4s; --drift: 15px;"></span>
+        <span class="spark" style="--left: 91%; --dur: 7.4s; --delay: 2.1s; --drift: -22px;"></span>
+        <span class="spark" style="--left: 18%; --dur: 6.2s; --delay: 2.9s; --drift: 14px;"></span>
+        <span class="spark" style="--left: 42%; --dur: 5.9s; --delay: 1.5s; --drift: -16px;"></span>
+        <span class="spark" style="--left: 66%; --dur: 6.6s; --delay: 0.9s; --drift: 18px;"></span>
+        <span class="spark" style="--left: 79%; --dur: 5.4s; --delay: 3.5s; --drift: -12px;"></span>
+      </div>
+      <div class="bonfire-glow" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-title-wrap">
+          <h1 class="hero-title-main">शुभ आरंभ</h1>
+          <span class="hero-title-version">4.0</span>
+        </div>
+
+        <p class="hero-kicker">New Year Celebration with Harinaam Beats</p>
+
+        <p class="hero-mantra">
+          <span class="mantra-line">Hare Krishna Hare Krishna krishna krishna hare hare</span>
+          <span class="mantra-line">Hare Ram Hare Ram ram ram hare hare</span>
+        </p>
+
+        <div class="hero-details">
+          <span>31 December 2026 · 2 PM se 9 PM</span>
+          <span class="hero-venue">Union Football Club Ground, 1st Ramnivas Bhag, Jaipur</span>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary js-open-booking">₹250 mein pass book karein</button>
+          <a href="#schedule" class="btn btn-secondary">Schedule dekhein</a>
+        </div>
+
+        <p class="hero-student-note">Student offer: sirf ₹150</p>
+      </div>
+    </section>
+
+    <!-- 5. MOVING HEADLINE (TICKER) -->
+    <div class="ticker-band" aria-label="Event highlights">
+      <div class="ticker-track-wrap">
+        <div class="ticker-list">
+          <span>31 December 2026</span><span class="ticker-sep" aria-hidden="true">✦</span>
+          <span>2 PM – 9 PM</span><span class="ticker-sep" aria-hidden="true">✦</span>
+          <span>Shubh Arambh 4.0</span><span class="ticker-sep" aria-hidden="true">✦</span>
+          <span>Union Football Club Ground, Jaipur</span><span class="ticker-sep" aria-hidden="true">✦</span>
+          <span>Rock Band Kirtan</span><span class="ticker-sep" aria-hidden="true">✦</span>
+          <span>Free Prasad</span><span class="ticker-sep" aria-hidden="true">✦</span>
+          <span>Bonfire Kirtan</span><span class="ticker-sep" aria-hidden="true">✦</span>
+          <span>Entry ₹250 · Student ₹150</span><span class="ticker-sep" aria-hidden="true">✦</span>
+        </div>
+        <div class="ticker-list" aria-hidden="true">
+          <span>31 December 2026</span><span class="ticker-sep">✦</span>
+          <span>2 PM – 9 PM</span><span class="ticker-sep">✦</span>
+          <span>Shubh Arambh 4.0</span><span class="ticker-sep">✦</span>
+          <span>Union Football Club Ground, Jaipur</span><span class="ticker-sep">✦</span>
+          <span>Rock Band Kirtan</span><span class="ticker-sep">✦</span>
+          <span>Free Prasad</span><span class="ticker-sep">✦</span>
+          <span>Bonfire Kirtan</span><span class="ticker-sep">✦</span>
+          <span>Entry ₹250 · Student ₹150</span><span class="ticker-sep">✦</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. QUOTE -->
+    <section class="quote-section" aria-label="Inspirational quote">
+      <div class="container">
+        <p class="quote-text reveal">
+          Naya saal, <span class="quote-highlight">naya sankalp</span>. Akele nahi, bhagwan ke naam aur apno ke saath.
+        </p>
+      </div>
+    </section>
+
+    <!-- 7. WHY COME -->
+    <section id="kyon-aayein" class="section">
+      <div class="container">
+        <h2 class="section-heading reveal">Is saal ki shuruaat kuch alag</h2>
+        <div class="cards-grid">
+          <article class="feature-card reveal">
+            <div class="feature-media">
+              <img
+                class="feature-img"
+                src="./assets/feature-kirtan.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798194650884_079dfa0e.jpg"
+                alt="Rock Band Kirtan"
+                loading="lazy"
+              />
+            </div>
+            <div class="feature-body">
+              <h3 class="feature-title">Rock Band Kirtan</h3>
+              <p class="feature-desc">Harinaam ki dhun, dhol aur band ke saath.</p>
+            </div>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-media">
+              <img
+                class="feature-img"
+                src="./assets/feature-prasad.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798194785622_934bc477.jpg"
+                alt="Prasad"
+                loading="lazy"
+              />
+            </div>
+            <div class="feature-body">
+              <h3 class="feature-title">Prasad</h3>
+              <p class="feature-desc">Free bhojan aur prasad, sabke liye.</p>
+            </div>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-media">
+              <img
+                class="feature-img feature-img--top"
+                src="./assets/feature-lecture.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798195124806_f11bce27.jpg"
+                alt="Drama aur Lecture"
+                loading="lazy"
+              />
+            </div>
+            <div class="feature-body">
+              <h3 class="feature-title">Drama aur Lecture</h3>
+              <p class="feature-desc">Prerna dene wali prastuti aur gyan ki baat.</p>
+            </div>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-media">
+              <img
+                class="feature-img feature-img--fire"
+                src="./assets/feature-bonfire.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798195161368_773fa271.jpg"
+                alt="Bonfire Kirtan"
+                loading="lazy"
+              />
+            </div>
+            <div class="feature-body">
+              <h3 class="feature-title">Bonfire Kirtan</h3>
+              <p class="feature-desc">Alaav ke charon taraf, raat ko bhajan.</p>
+            </div>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-media">
+              <img
+                class="feature-img feature-img--people"
+                src="./assets/feature-games.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798195225062_8fab1433.jpg"
+                alt="Games"
+                loading="lazy"
+              />
+            </div>
+            <div class="feature-body">
+              <h3 class="feature-title">Games</h3>
+              <p class="feature-desc">Dost, parivaar aur sabke liye mazedaar khel.</p>
+            </div>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-media">
+              <img
+                class="feature-img feature-img--dance"
+                src="./assets/feature-dance.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798195561787_517913de.jpg"
+                alt="Dance"
+                loading="lazy"
+              />
+            </div>
+            <div class="feature-body">
+              <h3 class="feature-title">Dance</h3>
+              <p class="feature-desc">Utsav ki masti, naye saal ka josh.</p>
+            </div>
+          </article>
+
+          <article class="feature-card feature-card--featured reveal">
+            <div class="feature-media">
+              <img
+                class="feature-img"
+                src="./assets/feature-gifts.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798195585909_8a1ebc4f.jpg"
+                alt="Free Gifts"
+                loading="lazy"
+              />
+            </div>
+            <div class="feature-body">
+              <span class="feature-tag">Included With Every Pass</span>
+              <h3 class="feature-title">Free Gifts</h3>
+              <p class="feature-desc">Har pass par pyare aur khaas naye saal ke free uphaar — dost aur parivaar ke liye yaadgaar shuruaat.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SCHEDULE -->
+    <section id="schedule" class="section schedule-section">
+      <div class="container">
+        <h2 class="section-heading reveal">Poora schedule</h2>
+        <div class="schedule-parts">
+          <div class="reveal">
+            <h3 class="schedule-part-title">Part 1 · 2 PM se 6 PM</h3>
+            <ol class="timeline">
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">2:00–2:45 PM</span>
+                  <span class="timeline-activity">Kirtan</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">2:45–3:30 PM</span>
+                  <span class="timeline-activity">Prasad lunch</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">3:30–5:00 PM</span>
+                  <span class="timeline-activity">Games</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card timeline-card--break">
+                  <span class="timeline-time">5:00–5:10 PM</span>
+                  <span class="timeline-activity">Break</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">5:10–5:45 PM</span>
+                  <span class="timeline-activity">Drama</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card timeline-card--break">
+                  <span class="timeline-time">5:45–6:00 PM</span>
+                  <span class="timeline-activity">Break</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="reveal">
+            <h3 class="schedule-part-title">Part 2 · 6 PM se 9 PM</h3>
+            <ol class="timeline">
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">6:00–6:45 PM</span>
+                  <span class="timeline-activity">Kirtan</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">6:45–7:15 PM</span>
+                  <span class="timeline-activity">Drama</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">7:15–7:45 PM</span>
+                  <span class="timeline-activity">Lecture</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">7:45–8:30 PM</span>
+                  <span class="timeline-activity">Bonfire kirtan</span>
+                </div>
+              </li>
+              <li class="timeline-item">
+                <div class="timeline-card">
+                  <span class="timeline-time">8:30 PM</span>
+                  <span class="timeline-activity">Prasad</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="stickers-row reveal" aria-label="Event highlights">
+          <span class="sticker-pill"><span aria-hidden="true">🎶</span> Rock Band Kirtan</span>
+          <span class="sticker-pill"><span aria-hidden="true">🔥</span> Bonfire</span>
+          <span class="sticker-pill"><span aria-hidden="true">🎁</span> Free Gifts</span>
+          <span class="sticker-pill"><span aria-hidden="true">🍛</span> Free Prasad</span>
+          <span class="sticker-pill"><span aria-hidden="true">🎮</span> Games</span>
+          <span class="sticker-pill"><span aria-hidden="true">🎭</span> Drama</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. VENUE -->
+    <section id="venue" class="section">
+      <div class="container">
+        <h2 class="section-heading reveal">Kahan aana hai</h2>
+        <div class="venue-grid">
+          <div class="venue-card reveal">
+            <div>
+              <h3 class="venue-name">Union Football Club Ground</h3>
+              <p class="venue-line">1st Ramnivas Bhag, Jaipur, Rajasthan</p>
+              <p class="venue-line">31 December 2026, 2 PM se 9 PM</p>
+              <div class="venue-phones">
+                <a href="tel:+918810929226" class="phone-chip" aria-label="Call 8810929226">📞 8810929226</a>
+                <a href="tel:+917221862367" class="phone-chip" aria-label="Call 72218 62367">📞 72218 62367</a>
+              </div>
+            </div>
+            <div>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Union+Football+Club+Ground,+1st+Ramnivas+Bhag,+Jaipur,+Rajasthan"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >Map mein khole</a>
+            </div>
+          </div>
+
+          <div
+            class="map-card reveal"
+            role="region"
+            aria-label="Map location: Union Football Club Ground, 1st Ramnivas Bhag, Jaipur"
+          >
+            <div class="map-grid-lines" aria-hidden="true"></div>
+            <span class="map-pin" aria-hidden="true">📍</span>
+            <span class="map-label">Union Football Club Ground</span>
+            <span class="map-sub">1st Ramnivas Bhag, Jaipur, Rajasthan</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. PASS -->
+    <section id="pass" class="section">
+      <div class="container">
+        <h2 class="section-heading reveal">Pass book karein</h2>
+        <div class="pass-card reveal">
+          <span class="pass-badge">Entry With Pass Only</span>
+
+          <div class="pass-tiers" role="list" aria-label="Pass pricing options">
+            <button type="button" class="tier-tile js-open-booking" data-pass-value="250" role="listitem">
+              <span class="tier-label">1 Person</span>
+              <span class="tier-price">₹250/-</span>
+            </button>
+            <button type="button" class="tier-tile tier-tile--popular js-open-booking" data-pass-value="450" role="listitem">
+              <span class="tier-save">Save ₹50</span>
+              <span class="tier-label">2 Person</span>
+              <span class="tier-price">₹450/-</span>
+            </button>
+            <button type="button" class="tier-tile tier-tile--popular js-open-booking" data-pass-value="850" role="listitem">
+              <span class="tier-save">Save ₹150</span>
+              <span class="tier-label">4 Person</span>
+              <span class="tier-price">₹850/-</span>
+            </button>
+            <button type="button" class="tier-tile tier-tile--student js-open-booking" data-pass-value="150" role="listitem">
+              <span class="tier-save tier-save--green">Special Offer</span>
+              <span class="tier-label">Students</span>
+              <span class="tier-price">₹150/-</span>
+            </button>
+          </div>
+
+          <div class="pass-stickers">
+            <span class="pass-sticker"><span aria-hidden="true">🎁</span> Free prasad aur free gifts</span>
+            <span class="pass-sticker"><span aria-hidden="true">🎫</span> Entry sirf pass dikhane par</span>
+            <span class="pass-sticker pass-sticker--student"><span aria-hidden="true">🎓</span> Special Offer for Students ₹150</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-full-desktop js-open-booking" data-pass-value="250">Abhi book karein</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FAQ -->
+    <section id="faq" class="section">
+      <div class="container">
+        <h2 class="section-heading reveal">Aam sawaal</h2>
+        <div class="faq-list">
+          <details class="faq-item reveal">
+            <summary class="faq-q">Kya main akele aa sakta hoon?</summary>
+            <p class="faq-a">Haan, bilkul. Dost saath ho to aur maza.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">Pehle kabhi kirtan nahi kiya, to?</summary>
+            <p class="faq-a">Koi baat nahi. Bas aaiye, taali se shuru kijiye.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">Kya parivaar ke bachche aa sakte hain?</summary>
+            <p class="faq-a">Haan. Bachchon ke liye games bhi hain. Umar ke hisab se pass chunein.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">Kya pass ke bina entry milegi?</summary>
+            <p class="faq-a">Nahi. Entry sirf pass se hai.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">Kya khana milega?</summary>
+            <p class="faq-a">Haan, prasad free hai.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. CLOSING CTA -->
+    <section class="section closing-cta">
+      <div class="container closing-box reveal">
+        <p class="closing-eyebrow">Naya saal</p>
+        <h2 class="closing-heading">31 December, apne naam</h2>
+        <p class="closing-text">Naya saal sahi sangat aur sahi naam ke saath shuru karein.</p>
+        <button type="button" class="btn btn-primary js-open-booking">Pass book karein</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 13. FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">शुभ आरंभ 4.0 · UPDESH</div>
+      <div class="footer-links">
+        <a href="#venue">Contact Us</a>
+        <span aria-hidden="true">·</span>
+        <a href="#faq">Terms</a>
+        <span aria-hidden="true">·</span>
+        <a href="#pass">Refunds</a>
+      </div>
+      <p class="footer-copy">© 2026 UPDESH</p>
+    </div>
+  </footer>
+
+  <!-- 14. STICKY BOTTOM BAR (PHONES ONLY — slides in after logo reveal) -->
+  <div class="sticky-bottom-bar" id="stickyBottomBar" role="region" aria-label="Quick pass booking">
+    <span class="sticky-bar-price">Pass ₹250</span>
+    <button type="button" class="btn btn-primary btn-sm js-open-booking">Book karein</button>
+  </div>
+
+  <!-- 15. BOOKING MODAL -->
+  <div
+    class="modal-overlay"
+    id="booking-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="booking-modal-title"
+    hidden
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="booking-modal-title">Pass booking</h2>
+          <p class="modal-subtitle">Shubh Arambh 4.0 · 31 December 2026</p>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close booking popup">×</button>
+      </div>
+
+      <form class="modal-body" id="booking-form" novalidate>
+        <!-- STEP 1: Registration Details -->
+        <div class="booking-step" id="bookingStep1">
+          <div class="step-indicator" aria-hidden="true">
+            <span class="step-pill is-active">1. Details</span>
+            <span class="step-connector"></span>
+            <span class="step-pill">2. Pay &amp; Upload</span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="field-name">Naam</label>
+            <input
+              class="form-input"
+              id="field-name"
+              name="name"
+              type="text"
+              placeholder="Poora naam"
+              maxlength="40"
+              autocomplete="name"
+              required
+            />
+            <p class="form-error" id="err-name" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="field-mobile">Mobile number</label>
+            <input
+              class="form-input"
+              id="field-mobile"
+              name="mobile"
+              type="tel"
+              inputmode="numeric"
+              placeholder="10 digit number"
+              maxlength="10"
+              autocomplete="tel"
+              required
+            />
+            <p class="form-error" id="err-mobile" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="field-age">Umar (age)</label>
+            <input
+              class="form-input"
+              id="field-age"
+              name="age"
+              type="number"
+              inputmode="numeric"
+              placeholder="Jaise 18"
+              min="1"
+              max="100"
+              required
+            />
+            <p class="form-error" id="err-age" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="field-area">Area / colony (optional)</label>
+            <input
+              class="form-input"
+              id="field-area"
+              name="area"
+              type="text"
+              placeholder="Jaise Malviya Nagar"
+              maxlength="60"
+            />
+            <p class="form-error" id="err-area" aria-live="polite"></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="field-pass">Pass type</label>
+            <select class="form-select" id="field-pass" name="passType">
+              <option value="250">1 Person – ₹250/-</option>
+              <option value="450">2 Person – ₹450/- (Save ₹50)</option>
+              <option value="850">4 Person – ₹850/- (Save ₹150)</option>
+              <option value="150">Special Offer for Students – ₹150/-</option>
+            </select>
+          </div>
+
+          <div class="price-summary" aria-label="Price summary">
+            <div class="summary-row">
+              <span id="summary-pass-label">1 Person Pass</span>
+              <span id="summary-pass">₹250</span>
+            </div>
+            <div class="summary-row">
+              <span>Free prasad aur gifts</span>
+              <span>Free</span>
+            </div>
+            <div class="summary-row summary-row--total">
+              <span>Total</span>
+              <span id="summary-total">₹250</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full-desktop" id="proceedPayBtn">
+            Proceed to Pay ₹250
+          </button>
+        </div>
+
+        <!-- STEP 2: QR Payment + Mandatory Screenshot Upload -->
+        <div class="booking-step" id="bookingStep2" hidden>
+          <div class="step-indicator" aria-hidden="true">
+            <span class="step-pill is-done">1. Details ✓</span>
+            <span class="step-connector is-done"></span>
+            <span class="step-pill is-active">2. Pay &amp; Upload</span>
+          </div>
+
+          <div class="payment-panel">
+            <p class="payment-instruction">
+              Neeche PhonePe QR scan karke <strong id="step2AmountText">₹250</strong> pay karein,
+              phir successful payment ka screenshot upload karein.
+            </p>
+
+            <div class="qr-card">
+              <img
+                id="paymentQrImg"
+                class="qr-image"
+                src="./payment-qr.jpg"
+                data-fallback="file:///C:/Users/ASUS/.gemini/antigravity/brain/94b2a10e-0ab7-450f-80db-01fdcb50b3d4/.user_uploaded/media_1798194424009_e96018cf.jpg"
+                alt="PhonePe UPI QR Code for Reyan Sharma (8000535811-oa53-2@ibl)"
+              />
+              <p class="qr-payee">Reyan Sharma</p>
+            </div>
+
+            <div class="upi-box">
+              <span class="upi-label">UPI ID</span>
+              <div class="upi-row">
+                <code class="upi-id" id="upiIdText">8000535811-oa53-2@ibl</code>
+                <button type="button" class="copy-upi-btn" id="copyUpiBtn">Copy</button>
+              </div>
+            </div>
+
+            <a
+              id="upiDeepLink"
+              href="upi://pay?pa=8000535811-oa53-2@ibl&pn=Reyan%20Sharma&am=250&cu=INR&tn=Shubh%20Arambh%204.0%20Pass"
+              class="btn btn-secondary btn-sm btn-full-desktop"
+            >UPI App se ₹250 pay karein</a>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="field-utr">UTR / Transaction ID (optional)</label>
+            <input
+              class="form-input"
+              id="field-utr"
+              name="utr"
+              type="text"
+              placeholder="12-digit UTR number"
+              maxlength="24"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="field-screenshot">
+              Payment Screenshot <span class="req-star" aria-hidden="true">*</span>
+            </label>
+            <div class="upload-zone" id="uploadZone">
+              <input
+                type="file"
+                id="field-screenshot"
+                name="screenshot"
+                accept="image/jpeg,image/png,image/webp"
+                class="upload-input"
+                required
+              />
+              <div class="upload-empty" id="uploadEmpty">
+                <span class="upload-icon" aria-hidden="true">📤</span>
+                <span class="upload-title">Successful payment screenshot upload karein</span>
+                <span class="upload-hint">JPG, PNG ya WebP · Required before submit</span>
+              </div>
+              <div class="upload-preview" id="uploadPreview" hidden>
+                <img id="screenshotPreviewImg" alt="Uploaded payment screenshot preview" />
+                <div class="upload-meta">
+                  <span id="screenshotFileName" class="upload-filename"></span>
+                  <span id="screenshotFileSize" class="upload-filesize"></span>
+                  <button type="button" class="remove-shot-btn" id="removeShotBtn">Change</button>
+                </div>
+              </div>
+            </div>
+            <p class="form-error" id="err-screenshot" aria-live="polite"></p>
+          </div>
+
+          <p class="form-error submit-error" id="err-submit" aria-live="polite"></p>
+
+          <button type="submit" class="btn btn-primary btn-full-desktop" id="pay-btn">
+            Submit Payment Proof
+          </button>
+          <button type="button" class="back-step-btn" id="backToStep1Btn">
+            ← Details edit karein
+          </button>
+        </div>
+
+        <!-- STEP 3: Saved Confirmation -->
+        <div class="booking-success" id="booking-success" hidden>
+          <div class="success-check" aria-hidden="true">✓</div>
+          <p class="success-heading">Registration &amp; Payment Proof Saved!</p>
+          <p class="success-note">
+            Aapka form aur screenshot humare database mein save ho gaya hai.
+            Verification ke baad aapka pass confirm ho jayega.
+          </p>
+          <div class="ref-box">
+            <span class="upi-label">Booking Reference ID</span>
+            <code class="ref-id" id="bookingRefId">—</code>
+          </div>
+          <p class="success-note" id="bookingSummaryLine"></p>
+          <button type="button" class="btn btn-secondary btn-sm btn-full-desktop" id="doneCloseBtn">
+            Done
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
