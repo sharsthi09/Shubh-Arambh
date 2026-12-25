@@ -1,424 +1,99 @@
 (() => {
   'use strict';
 
-  // Keep only 2 blank background frames (047, 048) before the golden ribbons begin (049–192)
-  const START_FRAME_NUMBER = 47;
-  const END_FRAME_NUMBER = 192;
-  const TOTAL_FRAMES = END_FRAME_NUMBER - START_FRAME_NUMBER + 1;
-  const FILE_PREFIX = 'ezgif-frame-';
-  const FILE_EXT = '.jpg';
-  const RELATIVE_BASE = './frames/';
-  const DIRECT_FILE_BASE =
-    'file:///C:/Users/ASUS/Downloads/Golden_glitter_logo_reveal_anima_2621a638-jpg-frames/';
-
-  // Show the "शुभ आरंभ 4.0" splash briefly even if frames load instantly from disk
-  const MIN_SPLASH_MS = 1200;
-  const splashStartTime = performance.now();
-
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // DOM refs
   const siteHeader = document.getElementById('siteHeader');
   const headerProgressBar = document.getElementById('headerProgressBar');
   const loaderOverlay = document.getElementById('loaderOverlay');
-  const loaderSubtitle = document.getElementById('loaderSubtitle');
   const loaderFill = document.getElementById('loaderFill');
   const loaderCount = document.getElementById('loaderCount');
-  const folderBanner = document.getElementById('folderBanner');
-  const folderInput = document.getElementById('folderInput');
-
-  const stage = document.getElementById('reveal-stage');
-  const canvas = document.getElementById('revealCanvas');
-  const ctx = canvas.getContext('2d', { alpha: false });
-  const dustCanvas = document.getElementById('dustCanvas');
-  const dustCtx = dustCanvas.getContext('2d');
   const stickyBottomBar = document.getElementById('stickyBottomBar');
+  const heroVideo = document.getElementById('heroVideo');
 
-  // Scroll-animation state
-  const frames = new Array(TOTAL_FRAMES).fill(null);
-  const frameReady = new Array(TOTAL_FRAMES).fill(false);
-  let loadedCount = 0;
-  let activeBase = RELATIVE_BASE;
-  let customObjectUrls = null;
+  // =====================================================
+  // SPLASH LOADER (hides once the hero video can play)
+  // =====================================================
+  const MIN_SPLASH_MS = 1200;
+  const MAX_SPLASH_MS = 3500;
+  const splashStartTime = performance.now();
   let loaderHidden = false;
-  let hideTimer = null;
 
-  let targetProgress = prefersReducedMotion ? 1 : 0;
-  let currentProgress = targetProgress;
-  let lastDrawnFrame = -1;
-  let viewportW = 0;
-  let viewportH = 0;
-
-  function padFrame(num) {
-    return String(num).padStart(3, '0');
-  }
-
-  function frameUrl(indexZeroBased) {
-    if (customObjectUrls) {
-      return customObjectUrls.get(indexZeroBased) || null;
-    }
-    const fileNum = START_FRAME_NUMBER + indexZeroBased;
-    return `${activeBase}${FILE_PREFIX}${padFrame(fileNum)}${FILE_EXT}`;
-  }
-
-  function resizeCanvases() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    viewportW = window.innerWidth;
-    viewportH = window.innerHeight;
-
-    canvas.width = Math.round(viewportW * dpr);
-    canvas.height = Math.round(viewportH * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    dustCanvas.width = Math.round(viewportW * dpr);
-    dustCanvas.height = Math.round(viewportH * dpr);
-    dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    lastDrawnFrame = -1;
-    drawFrame(getFrameIndex(currentProgress));
-  }
-
-  function getFrameIndex(progress) {
-    const clamped = Math.max(0, Math.min(1, progress));
-    return Math.round(clamped * (TOTAL_FRAMES - 1));
-  }
-
-  function drawAmbientFallback() {
-    const grad = ctx.createRadialGradient(
-      viewportW * 0.78,
-      viewportH * 0.08,
-      20,
-      viewportW * 0.5,
-      viewportH * 0.5,
-      Math.max(viewportW, viewportH) * 0.9
-    );
-    grad.addColorStop(0, '#133745');
-    grad.addColorStop(0.38, '#091b25');
-    grad.addColorStop(1, '#050e13');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, viewportW, viewportH);
-  }
-
-  function getBestAvailableImage(index) {
-    if (frameReady[index] && frames[index]) return frames[index];
-    for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
-      if (index - offset >= 0 && frameReady[index - offset] && frames[index - offset]) {
-        return frames[index - offset];
-      }
-      if (
-        index + offset < TOTAL_FRAMES &&
-        frameReady[index + offset] &&
-        frames[index + offset]
-      ) {
-        return frames[index + offset];
-      }
-    }
-    return null;
-  }
-
-  function drawFrame(index) {
-    const img = getBestAvailableImage(index);
-    if (!img) {
-      drawAmbientFallback();
-      return;
-    }
-
-    const iw = img.naturalWidth || img.width;
-    const ih = img.naturalHeight || img.height;
-    if (!iw || !ih) {
-      drawAmbientFallback();
-      return;
-    }
-
-    ctx.fillStyle = '#050e13';
-    ctx.fillRect(0, 0, viewportW, viewportH);
-
-    const imgAspect = iw / ih;
-    const viewAspect = viewportW / viewportH;
-    let drawW, drawH;
-
-    if (viewAspect > imgAspect) {
-      drawW = viewportW * 1.04;
-      drawH = drawW / imgAspect;
-    } else if (viewAspect < 0.85) {
-      drawW = viewportW * 1.18;
-      drawH = drawW / imgAspect;
-    } else {
-      drawH = viewportH * 1.04;
-      drawW = drawH * imgAspect;
-    }
-
-    const dx = (viewportW - drawW) / 2;
-    const dy = (viewportH - drawH) / 2;
-
-    ctx.drawImage(img, dx, dy, drawW, drawH);
-    lastDrawnFrame = index;
-  }
-
-  function computeStageProgress() {
-    const rect = stage.getBoundingClientRect();
-    const scrollable = stage.offsetHeight - window.innerHeight;
-    if (scrollable <= 0) return 0;
-    const raw = -rect.top / scrollable;
-    return Math.max(0, Math.min(1, raw));
-  }
-
-  function updateProgressBar(progress) {
-    headerProgressBar.style.width = `${(progress * 100).toFixed(2)}%`;
-  }
-
-  function scheduleHideLoader(respectMinTime = true) {
-    if (loaderHidden || hideTimer) return;
-    const elapsed = performance.now() - splashStartTime;
-    const wait = respectMinTime ? Math.max(0, MIN_SPLASH_MS - elapsed) : 0;
-    hideTimer = setTimeout(() => {
+  function hideLoader() {
+    if (loaderHidden) return;
+    const wait = Math.max(0, MIN_SPLASH_MS - (performance.now() - splashStartTime));
+    setTimeout(() => {
       loaderHidden = true;
       loaderOverlay.classList.add('hidden');
-      hideTimer = null;
     }, wait);
   }
 
-  function updateLoaderUI() {
-    const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
-    loaderFill.style.width = `${pct}%`;
-    loaderCount.textContent = `${pct}%`;
-
-    // Always reveal the blank opening frame right after the splash once first frames load
-    if (frameReady[0] && loadedCount >= 14) {
-      scheduleHideLoader(true);
-    }
+  function setLoaderProgress(pct) {
+    const v = Math.max(0, Math.min(100, Math.round(pct)));
+    loaderFill.style.width = `${v}%`;
+    loaderCount.textContent = `${v}%`;
   }
 
-  function loadSingleFrame(index) {
-    return new Promise((resolve) => {
-      if (frameReady[index]) {
-        resolve(true);
-        return;
-      }
-      const url = frameUrl(index);
-      if (!url) {
-        resolve(false);
-        return;
-      }
-
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        frames[index] = img;
-        frameReady[index] = true;
-        loadedCount += 1;
-        updateLoaderUI();
-        if (lastDrawnFrame === -1 || getFrameIndex(currentProgress) === index) {
-          drawFrame(getFrameIndex(currentProgress));
-        }
-        resolve(true);
-      };
-      img.onerror = () => resolve(false);
-      img.src = url;
-    });
-  }
-
-  let loadGeneration = 0;
-
-  async function runBatch(queue, concurrency, gen) {
-    let cursor = 0;
-    const workers = new Array(concurrency).fill(0).map(async () => {
-      while (cursor < queue.length) {
-        if (gen !== loadGeneration) return;
-        const idx = queue[cursor++];
-        await loadSingleFrame(idx);
-      }
-    });
-    await Promise.all(workers);
-  }
-
-  async function preloadAllFrames() {
-    const myGen = ++loadGeneration;
-    loadedCount = 0;
-    frameReady.fill(false);
-    frames.fill(null);
-    lastDrawnFrame = -1;
-
-    // Load opening blank frames & key reveal beats first
-    const prioritySet = new Set([0, 1, 2, 3, 7, 28, 53, 68, 83, 113, TOTAL_FRAMES - 1]);
-    for (let i = 0; i < TOTAL_FRAMES; i += 10) {
-      prioritySet.add(i);
-    }
-
-    const priorityQueue = Array.from(prioritySet).sort((a, b) => a - b);
-    const remainingQueue = [];
-    for (let i = 0; i < TOTAL_FRAMES; i++) {
-      if (!prioritySet.has(i)) remainingQueue.push(i);
-    }
-
-    await runBatch(priorityQueue, 6, myGen);
-    if (myGen !== loadGeneration) return;
-
-    drawFrame(getFrameIndex(currentProgress));
-    scheduleHideLoader(true);
-
-    // Stream remaining frames silently in background
-    await runBatch(remainingQueue, 8, myGen);
-  }
-
-  function probeBase(base) {
-    return new Promise((resolve) => {
-      const testImg = new Image();
-      const timer = setTimeout(() => resolve(false), 1800);
-      testImg.onload = () => {
-        clearTimeout(timer);
-        resolve(true);
-      };
-      testImg.onerror = () => {
-        clearTimeout(timer);
-        resolve(false);
-      };
-      testImg.src = `${base}${FILE_PREFIX}${padFrame(START_FRAME_NUMBER)}${FILE_EXT}`;
-    });
-  }
-
-  async function initFramesSource() {
-    if (await probeBase(RELATIVE_BASE)) {
-      activeBase = RELATIVE_BASE;
-      folderBanner.hidden = true;
-      preloadAllFrames();
+  // =====================================================
+  // HERO VIDEO
+  // =====================================================
+  function initHeroVideo() {
+    if (!heroVideo) {
+      hideLoader();
       return;
     }
 
-    if (window.location.protocol === 'file:' && (await probeBase(DIRECT_FILE_BASE))) {
-      activeBase = DIRECT_FILE_BASE;
-      folderBanner.hidden = true;
-      preloadAllFrames();
-      return;
-    }
-
-    scheduleHideLoader(true);
-    folderBanner.hidden = false;
-    drawAmbientFallback();
-  }
-
-  folderInput.addEventListener('change', (event) => {
-    const fileList = Array.from(event.target.files || []);
-    if (!fileList.length) return;
-
-    if (customObjectUrls) {
-      for (const oldUrl of customObjectUrls.values()) {
-        URL.revokeObjectURL(oldUrl);
+    const safetyTimer = setTimeout(hideLoader, MAX_SPLASH_MS);
+    const onReady = () => {
+      clearTimeout(safetyTimer);
+      hideLoader();
+    };
+    heroVideo.addEventListener('canplay', onReady, { once: true });
+    heroVideo.addEventListener('error', onReady, { once: true });
+    heroVideo.addEventListener('progress', () => {
+      if (heroVideo.duration && heroVideo.buffered.length) {
+        const end = heroVideo.buffered.end(heroVideo.buffered.length - 1);
+        setLoaderProgress((end / heroVideo.duration) * 100);
       }
-    }
-
-    const map = new Map();
-    const pattern = /ezgif-frame-(\d+)\.(?:jpe?g|png|webp)$/i;
-
-    for (const file of fileList) {
-      const match = file.name.match(pattern);
-      if (match) {
-        const fileNum = parseInt(match[1], 10);
-        if (fileNum >= START_FRAME_NUMBER && fileNum <= END_FRAME_NUMBER) {
-          map.set(fileNum - START_FRAME_NUMBER, URL.createObjectURL(file));
-        }
-      }
-    }
-
-    if (map.size === 0) {
-      const sorted = fileList
-        .filter((f) => f.type.startsWith('image/'))
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      sorted.slice(START_FRAME_NUMBER - 1, END_FRAME_NUMBER).forEach((file, idx) => {
-        map.set(idx, URL.createObjectURL(file));
-      });
-    }
-
-    if (map.size > 0) {
-      customObjectUrls = map;
-      folderBanner.hidden = true;
-      loaderHidden = false;
-      if (hideTimer) {
-        clearTimeout(hideTimer);
-        hideTimer = null;
-      }
-      loaderSubtitle.textContent = 'Loading golden frames…';
-      loaderOverlay.classList.remove('hidden');
-      preloadAllFrames();
-    }
-  });
-
-  // Ambient subtle golden dust overlay on the scroll stage
-  const dustParticles = Array.from({ length: 30 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: Math.random() * 1.5 + 0.4,
-    vx: (Math.random() - 0.5) * 0.00016,
-    vy: -(Math.random() * 0.00024 + 0.00007),
-    alpha: Math.random() * 0.42 + 0.14,
-    twinkleOffset: Math.random() * Math.PI * 2,
-  }));
-
-  function renderDust(timeMs) {
-    dustCtx.clearRect(0, 0, viewportW, viewportH);
-    if (prefersReducedMotion) return;
-    if (window.scrollY > stage.offsetHeight + 40) return;
-
-    for (const p of dustParticles) {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.y < -0.02) {
-        p.y = 1.02;
-        p.x = Math.random();
-      }
-      if (p.x < -0.02) p.x = 1.02;
-      if (p.x > 1.02) p.x = -0.02;
-
-      const shimmer = 0.55 + 0.45 * Math.sin(timeMs * 0.002 + p.twinkleOffset);
-      dustCtx.fillStyle = `rgba(255, 194, 75, ${(p.alpha * shimmer).toFixed(3)})`;
-      dustCtx.beginPath();
-      dustCtx.arc(p.x * viewportW, p.y * viewportH, p.r, 0, Math.PI * 2);
-      dustCtx.fill();
-    }
-  }
-
-  // Main animation loop for smooth damped scrubbing
-  let lastTime = performance.now();
-
-  function tick(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-
-    // Header solidifies smoothly as user scrolls into content
-    siteHeader.classList.toggle('scrolled', window.scrollY > 80);
-
-    // On phones, slide in the quick booking bar after the logo reveal stage
-    if (stickyBottomBar) {
-      stickyBottomBar.classList.toggle(
-        'is-visible',
-        window.scrollY > stage.offsetHeight - window.innerHeight * 0.55
-      );
-    }
-
-    targetProgress = computeStageProgress();
+    });
 
     if (prefersReducedMotion) {
-      currentProgress = targetProgress;
+      heroVideo.pause();
     } else {
-      const lerpFactor = 1 - Math.exp(-10 * dt);
-      currentProgress += (targetProgress - currentProgress) * lerpFactor;
-      if (Math.abs(targetProgress - currentProgress) < 0.00025) {
-        currentProgress = targetProgress;
-      }
+      heroVideo.play().catch(() => {});
     }
-
-    const desiredFrame = getFrameIndex(currentProgress);
-    if (desiredFrame !== lastDrawnFrame) {
-      drawFrame(desiredFrame);
-    }
-
-    updateProgressBar(currentProgress);
-    renderDust(now);
-
-    requestAnimationFrame(tick);
   }
+
+  // =====================================================
+  // HEADER / BOTTOM BAR / PAGE PROGRESS (on scroll)
+  // =====================================================
+  function updateScrollUI() {
+    siteHeader.classList.toggle('scrolled', window.scrollY > 80);
+
+    if (stickyBottomBar) {
+      stickyBottomBar.classList.toggle('is-visible', window.scrollY > window.innerHeight * 0.55);
+    }
+
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+    headerProgressBar.style.width = `${(progress * 100).toFixed(2)}%`;
+  }
+
+  let scrollTicking = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        updateScrollUI();
+        scrollTicking = false;
+      });
+    },
+    { passive: true }
+  );
+  window.addEventListener('resize', updateScrollUI);
 
   // =====================================================
   // LIVE COUNTDOWN TO 31 DEC 2026 14:00 IST (+05:30)
@@ -954,9 +629,6 @@
   });
 
   // Boot
-  window.addEventListener('resize', resizeCanvases);
-  resizeCanvases();
-  updateProgressBar(currentProgress);
-  initFramesSource();
-  requestAnimationFrame(tick);
+  initHeroVideo();
+  updateScrollUI();
 })();

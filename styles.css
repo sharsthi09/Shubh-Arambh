@@ -483,67 +483,6 @@ code {
   transition: width 0.08s linear;
 }
 
-/* =====================================================
-   2. SCROLL-DRIVEN LOGO REVEAL STAGE
-   Shows blank background frame first, then plays all
-   192 frames smoothly as user scrolls.
-   ===================================================== */
-.reveal-stage {
-  position: relative;
-  height: 380vh;
-  background: var(--bg-teal);
-}
-
-.reveal-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  width: 100%;
-  overflow: hidden;
-  background: var(--bg-teal);
-}
-
-.reveal-canvas,
-.dust-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.dust-canvas {
-  pointer-events: none;
-  opacity: 0.6;
-}
-
-/* Seamless fade from midnight-teal frames into #0d0a14 event sections */
-.canvas-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, transparent 52%, rgba(5, 14, 19, 0.55) 100%),
-    linear-gradient(180deg, rgba(13, 10, 20, 0.45) 0%, transparent 16%, transparent 78%, var(--bg) 100%);
-}
-
-/* Softly blends bottom-right watermark corner into dark ground */
-.canvas-corner-blend {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: min(230px, 30vw);
-  height: min(175px, 25vh);
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at 92% 92%,
-    rgba(5, 14, 19, 0.94) 0%,
-    rgba(5, 14, 19, 0.7) 44%,
-    transparent 76%
-  );
-}
-
 /* 3. STICKY INFO BANNER (sticks below header once scrolled past reveal stage) */
 .info-banner {
   position: sticky;
@@ -663,142 +602,42 @@ code {
   }
 }
 
-/* 4. EVENT HERO DETAILS (NO video box) */
+/* 4. EVENT HERO: golden logo video + event details */
 .hero {
   position: relative;
-  min-height: 82svh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-block: clamp(56px, 9vw, 108px);
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, #211634 0%, #0d0a14 74%);
-}
-
-/* Background Scroller */
-.hero-scroller {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  pointer-events: none;
-  user-select: none;
-  z-index: 1;
-  opacity: 0.23;
+  align-items: center;
+  justify-content: flex-start;
   overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #211634 0%, #0d0a14 74%);
 }
 
-.hero-scroller::after {
+/* Phones (portrait): full-width video, 4:5 crop */
+.hero-media {
+  position: relative;
+  width: 100%;
+}
+
+.hero-media::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(13, 10, 20, 0.72) 0%, rgba(13, 10, 20, 0.45) 45%, #0d0a14 88%);
-  z-index: 2;
-}
-
-.scroller-row {
-  display: flex;
-  width: max-content;
-  white-space: nowrap;
-  will-change: transform;
-}
-
-.scroller-track {
-  display: flex;
-  align-items: center;
-  gap: 2.2rem;
-  padding-right: 2.2rem;
-  flex-shrink: 0;
-}
-
-.scroller-row--gold {
-  font-family: var(--font-kurale);
-  color: var(--gold);
-  font-size: clamp(1.35rem, 1rem + 2.4vw, 3.1rem);
-}
-
-.scroller-row--pink {
-  font-family: var(--font-script);
-  color: var(--pink);
-  font-size: clamp(1.5rem, 1.1rem + 2.6vw, 3.3rem);
-  font-weight: 700;
-}
-
-.scroll-left {
-  animation: marquee-left 36s linear infinite;
-}
-
-.scroll-right {
-  animation: marquee-right 40s linear infinite;
-}
-
-@keyframes marquee-left {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes marquee-right {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
-}
-
-/* Sparks & Bonfire Glow */
-.bonfire-glow {
-  position: absolute;
-  bottom: -80px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(680px, 120vw);
-  height: 220px;
-  background: radial-gradient(ellipse at center, rgba(255, 138, 31, 0.35) 0%, rgba(255, 194, 75, 0.14) 40%, transparent 72%);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32%;
+  background: linear-gradient(180deg, transparent 0%, #0d0a14 100%);
   pointer-events: none;
-  z-index: 2;
-  animation: bonfire-pulse 4s ease-in-out infinite;
 }
 
-@keyframes bonfire-pulse {
-  0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
-  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
-}
-
-.sparks-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  overflow: hidden;
-}
-
-.spark {
-  position: absolute;
-  bottom: -10px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 8px var(--saffron-start);
-  opacity: 0;
-  animation: rise-spark var(--dur, 6s) linear infinite;
-  animation-delay: var(--delay, 0s);
-  left: var(--left, 50%);
-}
-
-.spark:nth-child(n + 9) {
-  display: none;
-}
-
-@media (min-width: 760px) {
-  .spark:nth-child(n + 9) {
-    display: block;
-  }
-}
-
-@keyframes rise-spark {
-  0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
-  15% { opacity: 0.85; }
-  80% { opacity: 0.4; }
-  100% { transform: translateY(-78vh) translateX(var(--drift, 20px)) scale(0.2); opacity: 0; }
+.hero-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 66svh;
+  object-fit: cover;
+  object-position: center 38%;
+  background: #0d0a14;
 }
 
 /* Hero Content */
@@ -2321,71 +2160,248 @@ code {
 }
 
 /* =====================================================
-   MOBILE & LANDSCAPE FIT — hero section
-   Keeps the hero scroller and content inside the screen
-   instead of stacking tall on phones or overflowing in
-   landscape.
+   HERO VIDEO — responsive dimensions
+   Phones (portrait)  : full-width 4:5 crop, text below
+   Tablet / desktop   : 9:16 video on the left, text on the right
+   Phones (landscape) : 9:16 video fills the screen height, compact text
    ===================================================== */
 
-/* Phones (portrait): hero only as tall as its content */
-@media (max-width: 759px) {
+@media (min-width: 760px) {
   .hero {
-    min-height: auto;
-    padding-block: 36px 44px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(32px, 5vw, 72px);
+    padding: clamp(40px, 6vw, 64px) 4vw;
   }
+
+  .hero-media {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .hero-media::after {
+    display: none;
+  }
+
+  .hero-video {
+    width: auto;
+    height: min(80vh, 760px);
+    aspect-ratio: 9 / 16;
+    max-height: none;
+    object-position: center;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    box-shadow: 0 0 60px rgba(255, 194, 75, 0.14);
+  }
+
   .hero-content {
-    gap: 12px;
+    flex: 0 1 560px;
+    width: auto;
+    max-width: 560px;
+    padding-inline: 0;
   }
 }
 
-/* Phones in landscape (short height): two-column compact hero */
+@media (max-width: 759px) {
+  .hero-content {
+    margin-top: -28px;
+    padding-bottom: 48px;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 520px) {
   .hero {
-    min-height: auto;
-    padding-block: 22px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 14px 4vw;
   }
 
-  /* Scroller text scales with the screen height so 3 rows always fit */
-  .scroller-row--gold {
-    font-size: clamp(0.9rem, 5.2vh, 1.5rem);
+  .hero-media {
+    width: auto;
+    flex: 0 0 auto;
   }
-  .scroller-row--pink {
-    font-size: clamp(1rem, 6vh, 1.7rem);
+
+  .hero-media::after {
+    display: none;
   }
-  .scroller-track {
-    gap: 1.2rem;
-    padding-right: 1.2rem;
-  }
-  .hero-scroller {
-    opacity: 0.18;
+
+  .hero-video {
+    width: auto;
+    height: min(calc(100svh - 28px), 380px);
+    aspect-ratio: 9 / 16;
+    max-height: none;
+    object-position: center;
+    border-radius: 16px;
+    border: 1px solid var(--border);
   }
 
   .hero-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "title   mantra"
-      "kicker  mantra"
-      "details details"
-      "actions actions"
-      "note    note";
-    align-items: center;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    gap: 6px;
+    align-items: flex-start;
     text-align: left;
-    gap: 6px 28px;
-    max-width: 900px;
   }
-  .hero-title-wrap { grid-area: title; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
-  .hero-kicker { grid-area: kicker; }
-  .hero-mantra { grid-area: mantra; margin: 0; }
-  .hero-details { grid-area: details; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 14px; text-align: center; }
-  .hero-actions { grid-area: actions; flex-direction: row; justify-content: center; max-width: none; margin-top: 2px; }
-  .hero-student-note { grid-area: note; text-align: center; margin: 0; }
 
   .hero-title-main { font-size: clamp(2rem, 9vh, 2.8rem); }
   .hero-title-version { font-size: clamp(1.6rem, 6vh, 2.2rem); }
-  .hero-mantra { font-size: clamp(0.8rem, 3.6vh, 1rem); }
   .hero-kicker { font-size: 0.7rem; }
+  .hero-mantra { font-size: clamp(0.8rem, 3.4vh, 1rem); margin: 0; }
+  .hero-details { flex-direction: column; gap: 2px; text-align: left; }
+  .hero-actions { flex-direction: row; max-width: none; margin-top: 2px; }
+  .hero-student-note { text-align: left; margin: 0; }
+}
 
-  /* Sticky info banner: compact so it takes less of the short screen */
-  .info-banner { padding-block: 5px; }
+/* =====================================================
+   HEADER: UPDESH logo next to the title
+   ===================================================== */
+.brand {
+  gap: 10px;
+}
+
+.brand-logo {
+  height: clamp(38px, 6vw, 50px);
+  width: auto;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+/* =====================================================
+   FEATURE CARDS: Drama photo + Dance card spanning the row
+   ===================================================== */
+.feature-img--drama {
+  object-position: center 30%;
+}
+
+@media (min-width: 760px) {
+  .feature-card--span-2 {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1080px) {
+  .feature-card--span-2 {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+  }
+
+  .feature-card--span-2 .feature-media {
+    aspect-ratio: 16 / 9;
+    height: 100%;
+  }
+
+  .feature-card--span-2 .feature-media::after {
+    background: linear-gradient(90deg, transparent 58%, rgba(26, 20, 36, 0.92) 100%);
+  }
+
+  .feature-card--span-2 .feature-body {
+    padding: 28px 34px;
+    gap: 10px;
+  }
+
+  .feature-card--span-2 .feature-title {
+    font-family: var(--font-kurale);
+    font-size: clamp(1.65rem, 1.3rem + 1vw, 2.2rem);
+    color: var(--gold);
+  }
+
+  .feature-card--span-2 .feature-desc {
+    font-size: 1rem;
+  }
+}
+
+/* Phones: solid background so the video fades seamlessly into the details */
+@media (max-width: 759px) {
+  .hero {
+    background: #0d0a14;
+  }
+}
+
+/* UPDESH logo in the hero */
+.hero-logo {
+  width: clamp(130px, 16vw, 200px);
+  height: auto;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero-logo { width: 96px; }
+}
+
+/* Large landscape screens: full-width 16:9 video, details below */
+@media (min-width: 900px) and (min-height: 521px) and (orientation: landscape) {
+  .hero {
+    flex-direction: column;
+    gap: 0;
+    padding: 0 0 56px;
+    background: #0d0a14;
+  }
+
+  .hero-media {
+    width: 100%;
+  }
+
+  .hero-media::after {
+    display: block;
+    height: 22%;
+  }
+
+  .hero-video {
+    width: 100%;
+    height: min(56.25vw, calc(100svh - 135px));
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .hero-content {
+    flex: none;
+    width: 100%;
+    max-width: 720px;
+    margin-top: -24px;
+    padding-inline: 20px;
+  }
+}
+
+
+/* Wide screens: header and event banner are transparent over the hero video */
+.site-header, .info-banner {
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+@media (min-width: 900px) and (min-height: 521px) and (orientation: landscape) {
+  .hero {
+    margin-top: calc(-1 * var(--top-bars, 0px));
+  }
+
+  .hero-video {
+    height: min(56.25vw, 100svh);
+  }
+
+  body.over-video .site-header,
+  body.over-video .info-banner {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  }
+}
+
+body.over-video .header-progress-track { opacity: 0; }
+
+/* Header and event strip: faint white while over the hero, dark once scrolled past it */
+body.over-video .site-header,
+body.over-video .info-banner {
+  background: rgba(255, 255, 255, 0.12);
 }
