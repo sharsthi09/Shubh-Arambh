@@ -793,6 +793,11 @@ code {
   opacity: 0.7;
 }
 
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 /* 6. QUOTE */
 .quote-section {
   padding-block: clamp(44px, 6vw, 76px);
