@@ -10,6 +10,31 @@ function isAuthorized(req) {
   return headerKey === expected || bearer === expected;
 }
 
+function serializeBooking(b, { withScreenshot = false } = {}) {
+  const base = {
+    id: b._id.toString(),
+    name: b.name,
+    mobile: b.mobile,
+    age: b.age,
+    area: b.area || '',
+    passType: b.passType,
+    passLabel: b.passLabel,
+    persons: b.persons || 1,
+    amount: b.amount,
+    utr: b.utr || '',
+    createdAt: b.createdAt,
+    screenshot: b.screenshot
+      ? {
+          filename: b.screenshot.filename || 'payment-screenshot.jpg',
+          mime: b.screenshot.mime || '',
+          sizeBytes: b.screenshot.sizeBytes || 0,
+          ...(withScreenshot ? { dataUrl: b.screenshot.dataUrl } : {}),
+        }
+      : null,
+  };
+  return base;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -29,85 +54,54 @@ export default async function handler(req, res) {
     const collection = db.collection('bookings');
 
     if (req.method === 'GET') {
-      const statusFilter = req.query?.status;
-      const filter =
-        statusFilter && ['pending_verification', 'verified', 'rejected'].includes(statusFilter)
-          ? { status: statusFilter }
-          : {};
+      // Single entry with full screenshot (used by the entry details page)
+      const id = String(req.query?.id || '');
+      if (id) {
+        if (!ObjectId.isValid(id)) {
+          return res.status(400).json({ ok: false, error: 'Invalid booking id.' });
+        }
+        const doc = await collection.findOne({ _id: new ObjectId(id) });
+        if (!doc) {
+          return res.status(404).json({ ok: false, error: 'Booking not found.' });
+        }
+        return res.status(200).json({
+          ok: true,
+          booking: serializeBooking(doc, { withScreenshot: true }),
+        });
+      }
 
+      // List (screenshot image data excluded so the table loads fast)
       const bookings = await collection
-        .find(filter)
+        .find({}, { projection: { 'screenshot.dataUrl': 0 } })
         .sort({ createdAt: -1 })
-        .limit(500)
+        .limit(1000)
         .toArray();
 
-      const serialized = bookings.map((b) => ({
-        id: b._id.toString(),
-        name: b.name,
-        mobile: b.mobile,
-        age: b.age,
-        area: b.area || '',
-        passType: b.passType,
-        passLabel: b.passLabel,
-        persons: b.persons || 1,
-        amount: b.amount,
-        utr: b.utr || '',
-        status: b.status,
-        screenshot: b.screenshot || null,
-        createdAt: b.createdAt,
-      }));
+      const [totals] = await collection
+        .aggregate([
+          {
+            $group: {
+              _id: null,
+              totalCount: { $sum: 1 },
+              totalPersons: { $sum: { $ifNull: ['$persons', 1] } },
+              totalAmount: { $sum: { $ifNull: ['$amount', 0] } },
+            },
+          },
+        ])
+        .toArray();
 
-      const summary = serialized.reduce(
-        (acc, row) => {
-          acc.totalCount += 1;
-          acc.totalPersons += Number(row.persons || 1);
-          acc.totalAmount += Number(row.amount || 0);
-          if (row.status === 'verified') {
-            acc.verifiedCount += 1;
-            acc.verifiedAmount += Number(row.amount || 0);
-          } else if (row.status === 'pending_verification') {
-            acc.pendingCount += 1;
-          }
-          return acc;
+      return res.status(200).json({
+        ok: true,
+        summary: {
+          totalCount: totals?.totalCount || 0,
+          totalPersons: totals?.totalPersons || 0,
+          totalAmount: totals?.totalAmount || 0,
         },
-        {
-          totalCount: 0,
-          totalPersons: 0,
-          totalAmount: 0,
-          verifiedCount: 0,
-          verifiedAmount: 0,
-          pendingCount: 0,
-        }
-      );
-
-      return res.status(200).json({ ok: true, summary, bookings: serialized });
+        bookings: bookings.map((b) => serializeBooking(b)),
+      });
     }
 
-    if (req.method === 'PATCH') {
-      const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
-      const id = String(body.id || '');
-      const status = String(body.status || '');
-
-      if (!ObjectId.isValid(id)) {
-        return res.status(400).json({ ok: false, error: 'Invalid booking id.' });
-      }
-      if (!['pending_verification', 'verified', 'rejected'].includes(status)) {
-        return res.status(400).json({ ok: false, error: 'Invalid status value.' });
-      }
-
-      const result = await collection.updateOne(
-        { _id: new ObjectId(id) },
-        { $set: { status, updatedAt: new Date() } }
-      );
-
-      if (!result.matchedCount) {
-        return res.status(404).json({ ok: false, error: 'Booking not found.' });
-      }
-
-      return res.status(200).json({ ok: true, id, status });
-    }
-
-    res.setHeader('Allow', 'GET, PATCH');
+    res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   } catch (err) {
     console.error('/api/admin-bookings error:', err);

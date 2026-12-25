@@ -38,7 +38,8 @@ git push -u origin main
 4. Live endpoints once deployed:
    - Public site: `https://<your-site>.vercel.app/`
    - Live booking API: `POST /api/bookings` (stores form + screenshot in `bookings` collection)
-   - Admin dashboard: `https://<your-site>.vercel.app/admin.html` (enter your `ADMIN_KEY` to view/zoom screenshots, approve/reject passes, and export CSV)
+   - Admin bookings table: `https://<your-site>.vercel.app/admin.html` (enter your `ADMIN_KEY`, search any detail, export CSV, click **View** for full details + payment screenshot)
+   - Entry details page: `/admin-entry.html?id=<ref-id>` (opened from the **View** button)
 
 ## Security Notes
 
