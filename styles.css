@@ -2319,3 +2319,73 @@ code {
     transition: none;
   }
 }
+
+/* =====================================================
+   MOBILE & LANDSCAPE FIT — hero section
+   Keeps the hero scroller and content inside the screen
+   instead of stacking tall on phones or overflowing in
+   landscape.
+   ===================================================== */
+
+/* Phones (portrait): hero only as tall as its content */
+@media (max-width: 759px) {
+  .hero {
+    min-height: auto;
+    padding-block: 36px 44px;
+  }
+  .hero-content {
+    gap: 12px;
+  }
+}
+
+/* Phones in landscape (short height): two-column compact hero */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero {
+    min-height: auto;
+    padding-block: 22px;
+  }
+
+  /* Scroller text scales with the screen height so 3 rows always fit */
+  .scroller-row--gold {
+    font-size: clamp(0.9rem, 5.2vh, 1.5rem);
+  }
+  .scroller-row--pink {
+    font-size: clamp(1rem, 6vh, 1.7rem);
+  }
+  .scroller-track {
+    gap: 1.2rem;
+    padding-right: 1.2rem;
+  }
+  .hero-scroller {
+    opacity: 0.18;
+  }
+
+  .hero-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "title   mantra"
+      "kicker  mantra"
+      "details details"
+      "actions actions"
+      "note    note";
+    align-items: center;
+    text-align: left;
+    gap: 6px 28px;
+    max-width: 900px;
+  }
+  .hero-title-wrap { grid-area: title; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px; }
+  .hero-kicker { grid-area: kicker; }
+  .hero-mantra { grid-area: mantra; margin: 0; }
+  .hero-details { grid-area: details; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 14px; text-align: center; }
+  .hero-actions { grid-area: actions; flex-direction: row; justify-content: center; max-width: none; margin-top: 2px; }
+  .hero-student-note { grid-area: note; text-align: center; margin: 0; }
+
+  .hero-title-main { font-size: clamp(2rem, 9vh, 2.8rem); }
+  .hero-title-version { font-size: clamp(1.6rem, 6vh, 2.2rem); }
+  .hero-mantra { font-size: clamp(0.8rem, 3.6vh, 1rem); }
+  .hero-kicker { font-size: 0.7rem; }
+
+  /* Sticky info banner: compact so it takes less of the short screen */
+  .info-banner { padding-block: 5px; }
+}
