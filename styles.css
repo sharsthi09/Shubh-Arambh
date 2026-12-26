@@ -2476,3 +2476,10 @@ body,
   .scroll-left, .scroll-right { animation: none; }
   .fire-canvas { display: none; }
 }
+
+/* Phones: event strip shows only the countdown and Pass button */
+@media (max-width: 759px) {
+  .info-banner .info-meta {
+    display: none;
+  }
+}
